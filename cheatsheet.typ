@@ -1,3 +1,5 @@
+#import "@preview/quill:0.7.2": *
+
 #set page(
   paper: "us-letter",
   margin: (top: 0.55in, rest: 0.25in),
@@ -14,8 +16,8 @@
 )
 
 #set par(
-    leading: 1.3em,
-    spacing: 2.1em
+  leading: 1.3em,
+  spacing: 2.1em,
 )
 
 #let sps = h(0.1in)
@@ -41,10 +43,48 @@
 #let comm(A, B) = $[op(#A), op(#B)]$
 #let commspecial(A, B) = $[#A, #B]$
 
+#let tp = $times.circle$
+
+#let diag(title, ..params) = box(
+  inset: 0.5em,
+)[
+  #align(center)[
+    #title
+    \
+    #quantum-circuit(scale: 75%, circuit-padding: 0pt, ..params)
+  ]
+]
+
 #let bpsi = $bra(psi)$
 #let kpsi = $ket(psi)$
 #let bphi = $bra(phi)$
 #let kphi = $ket(phi)$
+#let kchi = $ket(chi)$
+#let bchi = $bra(chi)$
+#let bn = $bra(n)$
+#let kn = $ket(n)$
+#let bnp1 = $bra(n + 1)$
+#let knp1 = $ket(n + 1)$
+#let bnm1 = $bra(n - 1)$
+#let knm1 = $ket(n - 1)$
+#let balpha = $bra(alpha)$
+#let kalpha = $ket(alpha)$
+#let bH = $bra(H)$
+#let kH = $ket(H)$
+#let bV = $bra(V)$
+#let kV = $ket(V)$
+#let bu = $bra(u)$
+#let ku = $ket(u)$
+#let bv = $bra(v)$
+#let kv = $ket(v)$
+#let bw = $bra(w)$
+#let kw = $ket(w)$
+#let bx = $bra(x)$
+#let kx = $ket(x)$
+#let by = $bra(y)$
+#let ky = $ket(y)$
+#let bz = $bra(z)$
+#let kz = $ket(z)$
 #let b0 = $bra(0)$
 #let k0 = $ket(0)$
 #let b1 = $bra(1)$
@@ -57,6 +97,46 @@
 #let kpy = $ket(plus y)$
 #let bmy = $bra(minus y)$
 #let kmy = $ket(minus y)$
+
+#let kpxa = $ket(plus x_A)$
+#let kpxb = $ket(plus x_B)$
+#let kmxa = $ket(minus x_A)$
+#let kmxb = $ket(minus x_B)$
+#let kpxy = $ket(plus y_A)$
+#let kpyb = $ket(plus y_B)$
+#let kmya = $ket(minus y_A)$
+#let kmyb = $ket(minus y_B)$
+
+#let b00 = $bra(0 0)$
+#let b01 = $bra(0 1)$
+#let b10 = $bra(1 0)$
+#let b11 = $bra(1 1)$
+#let bpxpx = $bra(plus x plus x)$
+#let bpxmx = $bra(plus x minus x)$
+#let bmxpx = $bra(minus x plus x)$
+#let bmxmx = $bra(minus x minus x)$
+#let bpypy = $bra(plus y plus y)$
+#let bpymy = $bra(plus y minus y)$
+#let bmypy = $bra(minus y plus y)$
+#let bmymy = $bra(minus y minus y)$
+
+#let k00 = $ket(0 0)$
+#let k01 = $ket(0 1)$
+#let k10 = $ket(1 0)$
+#let k11 = $ket(1 1)$
+#let kpxpx = $ket(plus x plus x)$
+#let kpxmx = $ket(plus x minus x)$
+#let kmxpx = $ket(minus x plus x)$
+#let kmxmx = $ket(minus x minus x)$
+#let kpypy = $ket(plus y plus y)$
+#let kpymy = $ket(plus y minus y)$
+#let kmypy = $ket(minus y plus y)$
+#let kmymy = $ket(minus y minus y)$
+
+#let kpsip = $ket(Psi^+)$
+#let kpsim = $ket(Psi^-)$
+#let kphip = $ket(Phi^+)$
+#let kphim = $ket(Phi^-)$
 
 #let bkphipsi = $braket(phi, psi)$
 #let bkpsiphi = $braket(psi, phi)$
@@ -91,6 +171,8 @@ $hbar = h / (2 pi) = 1.055 times 10^(-34)$ J s
 $m_e = 9.11 times 10^(-31)$ kg
 #sp
 $g = 2.0023$ (g-factor)
+#sp
+$e = 1.6 times 10^(-19)$ C
 
 Schrodinger Equation:
 #sps
@@ -405,3 +487,279 @@ $R_y (gamma) = mat(cos(gamma/2), - sin(gamma/2); sin(gamma/2), cos(gamma/2)) = e
 $R_z (gamma) = mat(e^(- i gamma/2), 0; 0, e^(i gamma/2)) = e^(- i gamma/2 op(sigma)_z)$
 #sp
 $R_n (gamma) = e^(- i gamma/2 op(n) dot arrow(sigma))$ (generic rotation about axis $hat(n)$)
+
+#pagebreak()
+
+Tensor Product:
+#sps
+$kphi = a#k0 + b#k1 = mat(a; b)$
+#sps
+$kchi = c#k0 + d#k1 = mat(c; d)$
+#sps
+$kphi tp kchi = kphi#kchi = a c#k00 + a d#k01 + b c#k10 + b d#k11 = mat(a c; a d; b c; b d)$
+#next
+$kpsi = mat(a; b; c; d)$
+#sp
+Product State (Separable): $a d = b c$
+#sp
+Entangled State (Non-separable, one particle's state affects the other particle's state): $a d eq.not b c$
+
+Operators:
+#sps
+$(op(A) tp op(B))#kpsi = op(A) op(B)#kpsi = op(A) op(B)(kphi#kchi) = op(A)#kphi tp op(B)#kchi = op(A)#kphi op(B)#kchi$
+#sp
+$op(A) tp op(B) = mat(a_11 op(B), a_12 op(B); a_21 op(B), a_22 op(B)) = mat(a_11 b_11, a_11 b_12, a_12 b_11, a_12 b_12; a_11 b_21, a_11 b_22, a_12 b_21, a_12 b_22; a_21 b_11, a_21 b_12, a_22 b_11, a_22 b_12; a_21 b_21, a_21 b_22, a_22 b_21, a_22 b_22)$
+
+Transverse-Field Ising Model (TFIM):
+#sps
+$op(H) ~ Omega (op(sigma)_x^A + op(sigma)_x^B) + J op(sigma)_z^A op(sigma)_z^B = Omega (mat(0, 0, 1, 0; 0, 0, 0, 1; 1, 0, 0, 0; 0, 1, 0, 0) + mat(0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0)) + J mat(1, 0, 0, 0; 0, -1, 0, 0; 0, 0, -1, 0; 0, 0, 0, 1) = mat(J, Omega, Omega, 0; Omega, -J, 0, Omega; Omega, 0, -J, Omega; 0, Omega, Omega, J) = J mat(1, g, g, 0; g, -1, 0, g; g, 0, -1, g; 0, g, g, 1)$
+#sp
+$g = Omega / J$
+#next
+$op(H)#kpxa#kpxb = 1/2 mat(1 + 2 g; -1 + 2 g; -1 + 2 g; 1 + 2 g)$
+#sp
+If $g = 1/2$, $op(H)#kpxa#kpxb = k00 + k11$
+#sp
+If $g = -1/2$, $op(H)#kpxa#kpxb = k01 + k10$
+
+Dipole-Dipole Interaction:
+#sps
+$arrow(op(sigma)) = op(sigma)_x arrow(x) + op(sigma)_y arrow(y) + op(sigma)_z arrow(z)$
+#sp
+$op(H)_"DDI" = mu^2 / r^3 (arrow(op(sigma))^A dot arrow(op(sigma))^B - 3 op(sigma)_z^A op(sigma)_z^B) = mu^2 / r^3 (op(sigma)_x^A op(sigma)_x^B + op(sigma)_y^A op(sigma)_y^B - 2 op(sigma)_z^A op(sigma)_z^B) = mat(-2, 0, 0, 0; 0, 2, 2, 0; 0, 2, 2, 0; 0, 0, 0, -2)$
+#next
+Eigenenergies:
+#sps
+$mu^2 / r^3 {4, -2, -2, 0}$
+#sp
+Eigenstates:
+#sps
+$kphi_1 = 1/sqrt(2) (k01 + k10)$
+#sps
+$kphi_2 = k00$
+#sps
+$kphi_3 = k11$
+#sps
+$kphi_4 = 1/sqrt(2) (k01 - k10)$
+
+Bell States:
+#sps
+$kphip = 1/sqrt(2) (k00 + k11)$
+#sps
+$kphim = 1/sqrt(2) (k00 - k11)$
+#sps
+$kpsip = 1/sqrt(2) (k01 + k10)$
+#sps
+$kpsim = 1/sqrt(2) (k01 - k10)$
+#sp
+GHZ States: N qubits (repeat or alternate)
+
+Density Matrix:
+#sps
+$op(rho)_"tot" = kpsi bpsi$
+#sp
+Partial Trace:
+#sps
+$op(rho)_B = "Tr"_A (op(rho)_"tot") = braopket(0_A, rho_"tot", 0_A) + braopket(1_A, rho_"tot", 1_A)$
+#sp
+$op(rho)_A = "Tr"_B (op(rho)_"tot") = braopket(0_B, rho_"tot", 0_B) + braopket(1_B, rho_"tot", 1_B)$
+#next
+If the partial traces are mixed, the qubits are entangled (the total state can still be pure)
+#spb
+Fidelity:
+#sps
+$F = braopket(psi_t, p_A, psi_t)$ (where
+
+Measurement:
+#sps
+$kpsi = alpha#k00 + beta#k01 + gamma#k10 + delta#k11$
+#sp
+$op(P_1) tp op(I) kpsi = k1#b1 tp op(I) (alpha#k00 + beta#k01 + gamma#k10 + delta#k11) = gamma#k10 + delta#k11 = #k1 tp (gamma#k0 + delta#k1)$
+#next
+$P_1 = braopketspecial(psi, op(P_1) tp op(I), psi) = |gamma|^2 + |delta|^2$
+#sp
+Post-measurement state:
+#sps
+$ket(psi') = (op(P_1) tp op(I)#kpsi) / sqrt(P_1) = 1/sqrt(|gamma|^2 + |delta|^2) [#k1 tp (gamma#k0 + delta#k1)]$
+
+Gates:
+#sps
+$U_"CNOT" = k00#b00 + k01#b01 + k10#b11 + k11#b10 = mat(1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0)$
+#sp
+$U_"CZ" = mat(1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, -1)$
+#sp
+$U_"CH" = mat(1, 0, 0, 0; 0, 1, 0, 0; 0, 0, 1/sqrt(2), 1/sqrt(2); 0, 0, 1/sqrt(2), -1/sqrt(2))$
+#sp
+$U_"SWAP" = mat(1, 0, 0, 0; 0, 0, 1, 0; 0, 1, 0, 0; 0, 0, 0, 1)$
+
+No-cloning Theorem:
+#sps
+No $U$ exists for $U (kpsi tp kchi) = kpsi tp kpsi$ for all $kpsi$, so communication needs both Local Operations and Classical Communication (LOCC)
+
+Quantum Harmonic Oscillator:
+#sps
+$arrow(F) = - k arrow(x)$
+#sp
+$V = 1/2 k x^2$
+#sp
+$op(H) = (op(rho)^2) / (2 m) + 1/2 k op(x)^2$
+#sp
+$omega = sqrt(k / m)$
+#sp
+$psi_n (x) = 1 / sqrt(2^n n!) ((m omega) / (pi hbar))^(1/4) e^(- (m omega x^2) / (2 hbar)) H_n (sqrt((m omega) / hbar) x)$
+#sp
+$E_n = hbar omega (n + 1/2)$
+#next
+$H_n (x) = (-1)^n e^(x^2) (d^n / d x^n) e^(- x^2)$ (Hermite polynomials)
+
+Ladder Operators:
+#sps
+Annihilation:
+$op(a) = sqrt((m omega) / (2 hbar)) (op(x) + i / (m omega) op(rho))$
+#sps
+Creation:
+$op(a)^dagger = sqrt((m omega) / (2 hbar)) (op(x) - i / (m omega) op(rho))$
+#sp
+$op(a)#kn = sqrt(n)#knm1$
+#sps
+$op(a)^dagger#kn = sqrt(n + 1)#knp1$
+#sps
+$op(n) = op(a)^dagger op(a)$
+#sps
+$op(n)#kn = n#kn$
+#next
+Creation adds one quanta of energy, annihilation operator removes
+#sp
+$op(H) = hbar omega (op(n) + 1/2)$
+#sp
+Coherent State:
+$op(a)#kalpha = alpha#kalpha$
+#sp
+$kalpha = e^(- abs(alpha)^2 / 2) sum_(n = 0)^infinity (alpha^n) / sqrt(n!)#kn$
+
+Photons:
+#sps
+$kpsi = alpha#kH + beta#kV$ (horizontal/vertical polarization)
+#sp
+$U_"BS"#kpsi tp kpsi = kphip$ (50/50 beam splitter with half waveplate creates Bell state)
+
+Neutral Atoms:
+#sps
+$V (r) = - (k e^2) / r$
+#sp
+$k = 1 / (4 pi epsilon_0) = 8.99 times 10^9$ $"N" dot "m"^2 "/" "C"^2$
+#sp
+$E_n = - (m_e k^2 e^4) / (2 hbar^2) 1 / n^2$  (energy levels get closer)
+#sp
+Also, orbital and magnetic DOFs
+#next
+Hyperfine (dipole-dipole) interactions create 4 levels in $n = 1$, of which 2 are used: $k0 = #ket($F = 0, m_F = 0$)$ and $k1 = #ket($F = 1, m_F = 0$)$ (ignoring other $m_F$)
+#next
+Laser cooling: Slow atoms using red-detuned light from all directions, which opposes atom motion due to Doppler shift ($Delta f = plus.minus (v / c) f_0$)
+#next
+Optical traps: Use laser $I (r) = I_0 e^(- 2 r^2 "/" w_0^2)$ to create bowl-shaped potential, called optical dipole trap (ODT) or optical tweezer when waist $w_0 lt.approx 1 mu m$
+#next
+Rydberg states: Excite atom to high $n$ to get 2-qubit gates via Rydberg blockade (one atom prevents excitation of another atom), scales as $U = c_6 / r^6$
+
+Trapped Ions:
+#sps
+$arrow(F) = q arrow(E)$ (charged particle in E-field)
+#sps
+$arrow(E) approx - arrow(r)$ (trap)
+#sps
+$arrow(Delta) dot arrow(E) = rho / epsilon_0$ $arrow.r$ $2 (partial E_r) / (partial r) = - (partial E_z) / (partial z)$ $arrow.r$ $arrow(E)_z approx arrow(z)$
+#sps
+Use time-dependent field for 3D (RF Paul trap)
+#next
+MS Gate: Uses 2 lasers $omega_01 plus.minus delta$ and 2-photon resonance so that $k00 arrow.r 1/sqrt(2) (k00 + i#k11)$ and $k11 arrow.r 1/sqrt(2) (k00 - i#k11)$, $k01$ and $k10$ are unchanged
+#next
+The gate fidelity depends on the number of ions in the system, since more ions means more motional modes that can interfere with the gate operation
+
+Superconducting Qubits:
+#sps
+$U_C = 1/2 C V^2 = q^2 / (2 C)$
+#sps
+$U_L = 1/2 L I^2 = phi^2 / (2 L)$
+#sp
+$E_"tot" = U_C + U_L = q^2 / (2 C) + phi^2 / (2 L)$
+#sp
+Since $q$ and $phi$ are canonical conjugates, $comm(phi, q) = i hbar op(I)$
+#next
+The circuit needs to be cold and have no resistance (superconducting) to avoid energy loss
+#sp
+Josephson Junction Energy:
+#sps
+$E (phi) = - E_J cos(phi)$
+#next
+$E_"tot" = q^2 / (2 C) + phi^2 / (2 L) - E_J cos(phi)$ (this new term creates anharmonicity, allowing the system to act like a harmonic oscillator with only 2 levels)
+
+#pagebreak()
+
+Circuits:
+
+#diag(
+  "Bell State Preparation",
+  lstick(k0), $H$, ctrl(1), 1, rstick(kphip, n: 2),
+  [\ ],
+  lstick(k0), 1, targ(), 1,
+)
+#diag(
+  "CNOT",
+  lstick(kpsi), ctrl(1), 1,
+  [\ ],
+  lstick(kphi), targ(), 1,
+)
+#diag(
+  "CNOT",
+  lstick(kpsi), $H$, targ(), $H$, 1,
+  [\ ],
+  lstick(kphi), $H$, ctrl(-1), $H$, 1,
+)
+#diag(
+  "CNOT",
+  lstick(kpsi), 1, ctrl(1), 1,
+  [\ ],
+  lstick(kphi), $H$, ctrl(), $H$, 1,
+)
+#diag(
+  "CZ",
+  lstick(kpsi), ctrl(1), 1,
+  [\ ],
+  lstick(kphi), ctrl(), 1,
+)
+#diag(
+  "SWAP",
+  lstick(kpsi), swap(1), 1,
+  [\ ],
+  lstick(kphi), swap(-1), 1,
+)
+#diag(
+  "SWAP",
+  lstick(kpsi), ctrl(1), targ(), ctrl(1), 1,
+  [\ ],
+  lstick(kphi), targ(), ctrl(-1), targ(), 1,
+)
+#diag(
+  "SWAP",
+  lstick(kpsi), 1, ctrl(1), $H$, ctrl(1), $H$, ctrl(1), 1, 1,
+  [\ ],
+  lstick(kphi), $H$, ctrl(-1), $H$, ctrl(-1), $H$, ctrl(-1), $H$, 1,
+)
+#diag(
+  "Teleportation",
+  lstick(kchi), ctrl(1), $H$, 1, meter(target: 2), setwire(0),
+  [\ ],
+  lstick(kphip, n: 2), targ(), 1, meter(target: 1), setwire(0),
+  [\ ],
+  3, $op(sigma)_x$, $op(sigma)_z$, rstick(kchi),
+)
+#diag(
+  "Repeater",
+  lstick(kphip, n: 2), 2, $R_1 = op(sigma)_z$, rstick(kphip, n: 4),
+  [\ ],
+  1, ctrl(1), $H$, meter(target: -1), setwire(0),
+  [\ ],
+  lstick(kphip, n: 2), targ(), 1, meter(target: 1), setwire(0),
+  [\ ],
+  3, $R_2 = op(sigma)_x$, 1,
+)
