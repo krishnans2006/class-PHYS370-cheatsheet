@@ -693,10 +693,6 @@ $E (phi) = - E_J cos(phi)$
 #next
 $E_"tot" = q^2 / (2 C) + phi^2 / (2 L) - E_J cos(phi)$ (this new term creates anharmonicity, allowing the system to act like a harmonic oscillator with only 2 levels)
 
-#pagebreak()
-
-Circuits:
-
 #diag(
   "Bell State Preparation",
   lstick(k0), $H$, ctrl(1), 1, rstick(kphip, n: 2),
@@ -739,6 +735,9 @@ Circuits:
   [\ ],
   lstick(kphi), targ(), ctrl(-1), targ(), 1,
 )
+
+#pagebreak()
+
 #diag(
   "SWAP",
   lstick(kpsi), 1, ctrl(1), $H$, ctrl(1), $H$, ctrl(1), 1, 1,
@@ -762,4 +761,204 @@ Circuits:
   lstick(kphip, n: 2), targ(), 1, meter(target: 1), setwire(0),
   [\ ],
   3, $R_2 = op(sigma)_x$, 1,
+)
+
+Deutsch-Jozsa Algorithm:
+There is an function that takes an $n$-bit bitstring and outputs a single bit.
+The algorithm is either constant (always outputs 0 or always outputs 1) or balanced (outputs 0 for half the inputs and 1 for the other half).
+Normally, determining which type the algorithm is requires $2^(n-1) + 1$ queries in the worst case, but we can do it with 1 query using a quantum computer.
+#next
+Data Qubits:
+#sps
+$kchi = k0^(tp n)$
+#sp
+Target Qubit:
+#sps
+$kphi = k1$
+#sp
+$#kpsi = kchi tp kphi = k0^(tp n)#k1$
+#sp
+Oracle:
+#sps
+$op(U_f): kphi arrow.r phi xor f(chi)$
+#next
+Hadamard Transform:
+#sps
+$ket(psi') = op(H)^(tp n)#kchi tp op(H)#kphi$
+#sp
+Oracle:
+#sps
+$ket(psi'') = op(U_f) ket(psi')$
+#sp
+If the final $kchi = k0^(tp n)$, then $f$ is constant; else, $f$ is balanced.
+
+QFT:
+#sps
+$kpsi = kx = ket(x_(n - 1)) tp ket(x_(n - 2)) tp ... tp ket(x_0)$
+#sp
+$ket(psi') = ket(X) = 1/sqrt(2^n) (k0 + e^(2 pi i 0.x_(n - 1))#k1) tp (k0 + e^(2 pi i 0.x_(n - 2) x_(n - 1)))#k1) tp ... tp (k0 + e^(2 pi i 0.x_0 x_1 ... x_(n - 2) x_(n - 1)))#k1)$
+#next
+$0.x_0 x_1 x_2 = x_0 / 2 + x_1 / 4 + x_2 / 8$
+#sp
+$R_k = mat(1, 0; 0, e^((2 pi i "/" 2^k)))$
+#sps
+$R_1 = op(sigma)_z$
+
+Shor's Algorithm:
+#next
+Order Finding:
+#sps
+$x^r = a N + 1 = 1 " " (mod N)$ where $x$ and $N$ are given, and we must pick $a$ to make the equation true.
+#next
+Phase Estimation:
+#sps
+We want to measure the angle in the eigenvalue of a specific eigenvector of $U$.
+#sp
+$op(U) ket(phi_k) = e^(2 pi i theta_k) ket(phi_k)$
+#sps
+$op(U)^m ket(phi_k) = e^(2 pi i theta_k m) ket(phi_k)$
+#next
+$kpsi = k0^(tp n)#kphi$
+#sp
+$ket(psi') = op(H)^(tp n) tp op(I)^(tp m)#kpsi = 1/sqrt(2^n) sum_(x = 0)^(2^n - 1) #kx#kphi$
+#sp
+$ket(psi'') = 1/sqrt(2^n) sum_(x = 0)^(2^n - 1) #kx (op(U)^x#kphi) = (1/sqrt(2^n) sum_(x = 0)^(2^n - 1) e^(2 pi i theta x)#kx)#kphi$
+#next
+$ket(psi''') = op("QFT"^(-1)) ket(psi_"data") = sum_(k = 0)^(2^n - 1) (1 / 2^n) sum_(x = 0)^(2^n - 1) e^((2 pi i x) / 2^n (k - 2^n theta)) ket(k)$
+
+Grover's Algorithm Oracle:
+#sps
+$f(x) = 1$ for bit strings that are solutions, $f(x) = 0$ otherwise.
+#sp
+Oracle: $kx ket(q) arrow.r kx ket(q xor f(x))$
+#sp
+$kpsi = k0^(tp n)#k1$
+#next
+$ket(psi') = op(H)^(tp n) tp op(H)#kpsi = 1/sqrt(2^n) sum_(x = 0)^(2^n - 1) #kx tp 1/sqrt(2) (k0 - k1)$
+#sp
+If $f(x) = 1$, $ket(psi'') = - #kx 1/sqrt(2) (k0 - k1)$
+#sps
+Else, $ket(psi'') = #kx 1/sqrt(2) (k0 - k1)$
+#sp
+$op(O)#kx = (-1)^(f(x))#kx$
+
+Grover Iteration:
+#sps
+$op(G) = (2#kpsi#bpsi - op(I)) op(O)$
+#sp
+Oracle, then Hadamard Transform, then conditional phase shift $kx arrow.r -#kx$ if $x eq.not 0$, then Hadamard Transform again
+#next
+$N =$ \# of items
+#sps
+$M =$ \# of solutions
+#sp
+$ket(phi_0) = 1/sqrt(N - M) sum_(x_0) ket(x_0)$
+#sps
+$ket(phi_1) = 1/sqrt(M) sum_(x_1) ket(x_1)$
+#sp
+$kpsi = sqrt((N - M) / N) ket(phi_0) + sqrt(M / N) ket(phi_1) = cos(theta / 2) ket(phi_0) + sin(theta / 2) ket(phi_1)$
+#next
+$op(G) = mat(cos(theta), - sin(theta); sin(theta), cos(theta))$
+#sp
+$op(G)#kpsi = cos((3 theta) / 2) ket(phi_0) + sin((3 theta) / 2) ket(phi_1)$
+#sp
+$op(G)^k#kpsi = cos((2 k + 1) / 2 theta) ket(phi_0) + sin((2 k + 1) / 2 theta) ket(phi_1)$
+#sp
+If $k = cos^(-1) (sqrt((N - M) / N))$, then $op(G)^k#kpsi approx ket(phi_1)$
+
+Error Correction:
+#sps
+3-qubit bit-flip code:
+#sps
+$P("no flip") = (1 - p)^3$
+#sp
+$P("one flip") = 3 p (1 - p)^2$
+#sp
+$P("two flips") = 3 p^2 (1 - p)$
+#sp
+$P("three flips") = p^3$
+#next
+Phase Flips:
+#sps
+Use Hadamard gates before and after bit-flip code to convert phase flips to bit flips
+#next
+Shor Code:
+#sps
+$ket(0_L) = 1/sqrt(8) (ket(000) + ket(111)) tp (ket(000) + ket(111)) tp (ket(000) + ket(111))$
+#sp
+$ket(1_L) = 1/sqrt(8) (ket(000) - ket(111)) tp (ket(000) - ket(111)) tp (ket(000) - ket(111))$
+
+#diag(
+    "Deutsch-Jozsa Algorithm",
+    lstick(k0), $H$, mqgate(
+        $U_f$,
+        n: 5,
+        width: 6em,
+        inputs: (
+            (qubit: 0, n: 4, label: $chi$),
+            (qubit: 4, n: 1, label: $phi$),
+        ),
+        outputs: (
+            (qubit: 0, n: 4, label: $chi$),
+            (qubit: 4, n: 1, label: $phi xor f(chi)$),
+        ),
+    ), $H$, meter(),
+    [\ ],
+    lstick(k0), $H$, 1, $H$, meter(),
+    [\ ],
+    lstick(k0), $H$, 1, $H$, meter(),
+    [\ ],
+    lstick(k0), $H$, 1, $H$, meter(),
+    [\ ],
+    lstick(k1), $H$, 2, setwire(0),
+)
+#diag(
+    "Deutsch-Jozsa Algorithm with Balanced Oracle",
+    lstick(k0), $H$, slice(stroke: (paint: black, thickness: .5pt, dash: "dashed")), 1, ctrl(4), 4, slice(stroke: (paint: black, thickness: .5pt, dash: "dashed")), $H$, meter(),
+    [\ ],
+    lstick(k0), $H$, $X$, 1, ctrl(3), 2, $X$, $H$, meter(),
+    [\ ],
+    lstick(k0), $H$, 3, ctrl(2), 2, $H$, meter(),
+    [\ ],
+    lstick(k0), $H$, $X$, 3, ctrl(1), $X$, $H$, meter(),
+    [\ ],
+    lstick(k1), $H$, 1, targ(), targ(), targ(), targ(), 1, setwire(0),
+)
+#diag(
+    "Quantum Fourier Transform (QFT)",
+    lstick($ket(x_0)$), $H$, $R_2$, $R_3$, 3, rstick($phi = 0.x_0 x_1 x_2$),
+    [\ ],
+    lstick($ket(x_1)$), 1, ctrl(-1), 1, $H$, $R_2$, 1, rstick($phi = 0.x_1 x_2$),
+    [\ ],
+    lstick($ket(x_2)$), 2, ctrl(-2), 1, ctrl(-1), $H$, rstick($phi = 0.x_2$),
+)
+#diag(
+    "Phase Estimation (Shor's Algorithm)",
+    lstick(k0), $H$, 2, ctrl(3), mqgate(
+        $"QFT"^(-1)$,
+        n: 3,
+        width: 4em,
+    ), meter(),
+    [\ ],
+    lstick(k0), $H$, 1, ctrl(2), 2, meter(),
+    [\ ],
+    lstick(k0), $H$, ctrl(1), 3, meter(),
+    [\ ],
+    lstick($kphi$), nwire(3), $U^(2^0)$, $U^(2^1)$, $U^(2^2)$, 1, setwire(0),
+)
+#diag(
+    "Bit-Flip Code",
+    lstick(kpsi, n: 3), mqgate(
+        "One Error",
+        n: 3,
+        width: 4em,
+    ), ctrl(3), 1, ctrl(4), 1, $op(sigma)_x$, rstick(kpsi, n: 3),
+    [\ ],
+    3, ctrl(2), 2, $op(sigma)_x$, 1,
+    [\ ],
+    5, ctrl(2), $op(sigma)_x$, 1,
+    [\ ],
+    lstick(k0), 1, targ(), targ(), 2, meter(target: -3), setwire(0),
+    [\ ],
+    lstick(k0), 3, targ(), targ(), meter(target: -4), setwire(0),
 )
